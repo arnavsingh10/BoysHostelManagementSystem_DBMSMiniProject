@@ -30,15 +30,26 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     try {
+      console.log('[LOGIN] Sending request:', { email, password });
       const response = await api.post('/auth/login', { email, password });
+      console.log('[LOGIN] Full response:', response);
+      console.log('[LOGIN] Response data:', response.data);
+      
       const { data } = response.data;
+      console.log('[LOGIN] User data:', data);
       
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data));
       setUser(data);
       
+      console.log('[LOGIN] Login successful, returning success');
       return { success: true, data };
     } catch (error) {
+      console.error('[LOGIN] Error occurred:', error);
+      if (error.response) {
+        console.error('[LOGIN] Error response status:', error.response.status);
+        console.error('[LOGIN] Error response data:', error.response.data);
+      }
       return {
         success: false,
         message: error.response?.data?.message || 'Login failed',
